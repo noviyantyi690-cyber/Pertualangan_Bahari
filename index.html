@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Bahari</title>
+<style>
+:root{--navy:#064b70;--blue:#087eae;--sky:#bcefff;--gold:#ffc928;--ink:#17384d;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#75dff5,#d9f7ff 55%,#8bd7ed);min-height:100vh}
+header{background:var(--navy);color:white;text-align:center;padding:20px 14px;box-shadow:0 4px 12px #00334b55}
+header h1{margin:0 0 7px;font-size:clamp(23px,5vw,34px)}
+header p{margin:0 0 12px}
+.pill{display:inline-block;background:#fff2bd;color:#624900;border-radius:30px;padding:8px 13px;font-weight:bold}
+main{width:min(900px,94%);margin:20px auto 36px}
+.panel{background:white;border:2px solid #e1f6ff;border-radius:20px;padding:20px;margin:15px 0;box-shadow:0 7px 18px #07598522}
+h2{color:var(--navy);margin-top:0}
+h3{color:#08658c}
+input{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #9bcddd;border-radius:10px;font-size:16px}
+button{border:0;border-radius:11px;padding:12px 16px;margin:5px;background:var(--gold);color:#18364a;font-weight:bold;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(.96)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#dff5ff}
+.option{display:block;width:100%;text-align:left;background:#e7f7ff;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tile{border:1px solid #c9eaf5;border-radius:15px;padding:15px;background:#f6fcff}
+.emoji{font-size:35px}
+.hidden{display:none!important}
+.feedback{font-weight:bold;min-height:26px}
+.good{color:#087a43}.bad{color:#b42318}
+.small{font-size:13px;color:#527082}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #c9e2eb;padding:8px;text-align:left}
+th{background:#e7f7ff}
+.table-wrap{overflow-x:auto}
+footer{text-align:center;color:#075477;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌊 Petualangan Bahari 🚢</h1>
+  <p>Belajar Matematika Sambil Menjelajahi Laut!</p>
+  <span class="pill">🪙 Koin Emas: <span id="coinCount">0</span></span>
+</header>
+
+<main>
+  <section id="home" class="panel">
+    <h2>🏝️ Selamat Datang, Pelaut Muda!</h2>
+    <p>Isi identitasmu, pelajari bekal materi, lalu selesaikan tantangan di pulau bahari.</p>
+    <label>Nama lengkap</label><input id="studentName" placeholder="Contoh: Budi Santoso">
+    <label>Kelas / jenjang</label><input id="studentClass" placeholder="Contoh: Kelas 2 SD">
+    <button onclick="startStudent()">Mulai Petualangan 🚢</button>
+    <button class="secondary" onclick="show('teacher')">Mode Guru</button>
+  </section>
+
+  <section id="studentMenu" class="panel hidden">
+    <h2>Ahoy, <span id="welcomeName"></span>! ⚓</h2>
+    <p>Pilih kegiatan yang ingin kamu jelajahi.</p>
+    <button onclick="renderLessons()">📚 Bekal Materi Pelaut</button>
+    <button onclick="renderMap()">🗺️ Peta Petualangan</button>
+  </section>
+
+  <section id="lessons" class="panel hidden">
+    <h2>📚 Bekal Materi Pelaut</h2>
+    <div id="lessonList" class="grid"></div>
+    <button class="secondary" onclick="show('studentMenu')">Kembali</button>
+  </section>
+
+  <section id="map" class="panel hidden">
+    <h2>🗺️ Peta Empat Pulau Petualangan</h2>
+    <div id="levelList" class="grid"></div>
+    <button class="secondary" onclick="show('studentMenu')">Kembali</button>
+  </section>
+
+  <section id="game" class="panel hidden">
+    <h2 id="levelTitle"></h2>
+    <p id="questionCount"></p>
+    <div class="tile">
+      <div class="emoji" id="questionPicture"></div>
+      <h3 id="questionText"></h3>
+      <div id="answerOptions"></div>
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+    </div>
+    <button id="nextButton" class="hidden" onclick="nextQuestion()">Soal Berikutnya ➜</button>
+    <button class="secondary" onclick="renderMap()">Kembali ke Peta</button>
+  </section>
+
+  <section id="result" class="panel hidden">
+    <h2>🎉 Rintangan Selesai!</h2>
+    <p id="resultText"></p>
+    <button onclick="renderMap()">Pilih Level Lain</button>
+    <button class="secondary" onclick="show('studentMenu')">Menu Utama</button>
+  </section>
+
+  <section id="teacher" class="panel hidden">
+    <h2>👩‍🏫 Dasbor Guru</h2>
+    <div id="teacherLogin">
+      <p>Masukkan PIN demo guru.</p>
+      <input id="teacherPin" type="password" inputmode="numeric" placeholder="PIN guru">
+      <button onclick="teacherSignIn()">Masuk</button>
+      <p class="small">PIN demo: 1234. Ganti sebelum digunakan secara nyata.</p>
+    </div>
+    <div id="teacherData" class="hidden">
+      <p id="recordCount"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nama</th><th>Kelas</th><th>Level</th><th>Benar</th><th>Salah</th><th>Koin</th><th>Waktu</th></tr></thead>
+        <tbody id="recordRows"></tbody>
+      </table></div>
+      <button onclick="downloadCSV()">Unduh Rekap CSV</button>
+      <button class="secondary" onclick="clearRecords()">Hapus Data di Perangkat Ini</button>
+    </div>
+    <button class="secondary" onclick="show('home')">Kembali</button>
+  </section>
+</main>
+<footer>🐠 Petualangan Bahari · Matematika Kontekstual Kemaritiman</footer>
+
+<script>
+const lessons=[
+ {title:"Jurus 1: Berhitung Benda",emoji:"🐚",desc:"Menghitung benda laut dari angka 1 sampai 10."},
+ {title:"Jurus 2: Misi Bersih Laut",emoji:"🧴",desc:"Belajar penjumlahan dan pengurangan melalui kegiatan menjaring sampah."},
+ {title:"Jurus 3: Kompas Puluhan & Satuan",emoji:"🔟",desc:"Mengenal nilai tempat puluhan dan satuan."},
+ {title:"Jurus 4: Perkalian Berkelompok",emoji:"🐟",desc:"Memahami perkalian sebagai penjumlahan berulang."}
+];
+const levels=[
+ {name:"Level 1: Dermaga Pulau Karang",emoji:"🏝️",questions:[
+  {pic:"🐠 🐠 🐠 🐠 🐠",text:"Berapa jumlah ikan?",answer:"5",options:["3","4","5","6"]},
+  {pic:"🦀 🦀 🦀",text:"Berapa jumlah kepiting?",answer:"3",options:["2","3","4","5"]},
+  {pic:"🧴 🧴 🧴 🧴",text:"Ada 4 botol, 2 berhasil dijaring. Berapa sisanya?",answer:"2",options:["1","2","3","4"]}
+ ]},
+ {name:"Level 2: Selat Batu Karang",emoji:"🚤",questions:[
+  {pic:"🚤 🚤 + 🚤",text:"2 + 1 = ...",answer:"3",options:["2","3","4","5"]},
+  {pic:"🐚 🐚 🐚 🐚",text:"4 + 3 = ...",answer:"7",options:["5","6","7","8"]},
+  {pic:"🌱 🌱 🌱 🌱 🌱",text:"Ada 5 bibit bakau, ditambah 3. Berapa jumlahnya?",answer:"8",options:["6","7","8","9"]}
+ ]},
+ {name:"Level 3: Terowongan Badai Petir",emoji:"🌩️",questions:[
+  {pic:"🔟 + 5",text:"10 + 5 = ...",answer:"15",options:["12","13","15","16"]},
+  {pic:"🔟 🔟 + 3",text:"20 + 3 = ...",answer:"23",options:["21","22","23","24"]},
+  {pic:"🌊 12 dan 15",text:"Bilangan yang lebih besar adalah ...",answer:"15",options:["12","13","14","15"]}
+ ]},
+ {name:"Level 4: Pulau Harta Karun",emoji:"💎",questions:[
+  {pic:"🐟🐟 + 🐟🐟",text:"2 × 2 = ...",answer:"4",options:["2","3","4","5"]},
+  {pic:"🚤 🚤 🚤",text:"Setiap perahu membawa 2 orang. Ada 3 perahu. Berapa orang seluruhnya?",answer:"6",options:["4","5","6","7"]},
+  {pic:"🐠 🐠 🐠",text:"3 × 2 = ...",answer:"6",options:["3","5","6","9"]}
+ ]}
+];
+let student=null,activeLevel=0,questionIndex=0,correct=0,coins=0,answered=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));$(id).classList.remove("hidden");}
+function startStudent(){
+ const name=$("studentName").value.trim(),cls=$("studentClass").value.trim();
+ if(!name||!cls){alert("Isi nama dan kelas terlebih dahulu.");return;}
+ student={name,cls};$("welcomeName").textContent=name;show("studentMenu");
+}
+function renderLessons(){
+ $("lessonList").innerHTML=lessons.map(x=>`<article class="tile"><div class="emoji">${x.emoji}</div><h3>${x.title}</h3><p>${x.desc}</p></article>`).join("");
+ show("lessons");
+}
+function renderMap(){
+ $("levelList").innerHTML=levels.map((x,i)=>`<article class="tile"><div class="emoji">${x.emoji}</div><h3>${x.name}</h3><p>3 rintangan numerasi menantimu.</p><button onclick="startLevel(${i})">Mulai Level ${i+1}</button></article>`).join("");
+ show("map");
+}
+function startLevel(i){activeLevel=i;questionIndex=0;correct=0;show("game");renderQuestion();}
+function renderQuestion(){
+ const q=levels[activeLevel].questions[questionIndex];answered=false;
+ $("levelTitle").textContent=levels[activeLevel].name;
+ $("questionCount").textContent=`Rintangan ${questionIndex+1} dari 3`;
+ $("questionPicture").textContent=q.pic;$("questionText").textContent=q.text;
+ $("feedback").textContent="";$("feedback").className="feedback";
+ $("nextButton").classList.add("hidden");
+ $("answerOptions").innerHTML=q.options.map(opt=>`<button class="option" onclick="checkAnswer('${opt.replace(/'/g,"\\'")}',this)">${opt}</button>`).join("");
+}
+function checkAnswer(value,button){
+ if(answered)return;answered=true;
+ document.querySelectorAll("#answerOptions button").forEach(b=>b.disabled=true);
+ const q=levels[activeLevel].questions[questionIndex];
+ if(value===q.answer){correct++;coins+=10;$("coinCount").textContent=coins;$("feedback").textContent="🎉 Benar! Kamu mendapat 10 koin emas."; $("feedback").classList.add("good");}
+ else{$("feedback").textContent=`Belum tepat. Jawaban yang benar adalah ${q.answer}.`; $("feedback").classList.add("bad");}
+ $("nextButton").classList.remove("hidden");
+}
+function nextQuestion(){
+ questionIndex++;
+ if(questionIndex<3){renderQuestion();return;}
+ saveResult();
+ $("resultText").textContent=`${student.name} (${student.cls}) menyelesaikan ${levels[activeLevel].name}. Jawaban benar: ${correct}/3. Koin level ini: ${correct*10}.`;
+ show("result");
+}
+function saveResult(){
+ const rows=JSON.parse(localStorage.getItem("bahariRecords")||"[]");
+ rows.push({name:student.name,cls:student.cls,level:activeLevel+1,correct,salah:3-correct,coins:correct*10,time:new Date().toLocaleString("id-ID")});
+ localStorage.setItem("bahariRecords",JSON.stringify(rows));
+}
+function teacherSignIn(){
+ if($("teacherPin").value!=="1234"){alert("PIN salah.");return;}
+ $("teacherLogin").classList.add("hidden");$("teacherData").classList.remove("hidden");renderRecords();
+}
+function renderRecords(){
+ const rows=JSON.parse(localStorage.getItem("bahariRecords")||"[]");
+ $("recordCount").textContent=`Jumlah catatan penyelesaian level: ${rows.length}`;
+ $("recordRows").innerHTML=rows.map(r=>`<tr><td>${escapeHTML(r.name)}</td><td>${escapeHTML(r.cls)}</td><td>${r.level}</td><td>${r.correct}</td><td>${r.salah}</td><td>${r.coins}</td><td>${escapeHTML(r.time)}</td></tr>`).join("");
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function downloadCSV(){
+ const rows=JSON.parse(localStorage.getItem("bahariRecords")||"[]");
+ if(!rows.length){alert("Belum ada data nilai.");return;}
+ const csv=[["Nama","Kelas","Level","Benar","Salah","Koin","Waktu"],...rows.map(r=>[r.name,r.cls,r.level,r.correct,r.salah,r.coins,r.time])].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Rekap_Nilai_Petualangan_Bahari.csv";a.click();URL.revokeObjectURL(url);
+}
+function clearRecords(){if(confirm("Hapus semua rekap yang tersimpan di browser ini?")){localStorage.removeItem("bahariRecords");renderRecords();}}
+</script>
+</body>
+</html>
